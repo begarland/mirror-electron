@@ -52,7 +52,7 @@ const HOLIDAYS: Holiday[] = [
   },
   {
     name: "Easter", date: easter, lead: 14,
-    countdown: ["The Easter Bunny is hopping closer!", "Get your egg basket ready!"],
+    countdown: ["Egg hunt coming soon!", "Get your egg basket ready!"],
     day: ["Happy Easter, Charlie!", "Time for an egg hunt!"],
   },
   {
@@ -72,9 +72,9 @@ const HOLIDAYS: Holiday[] = [
   },
   {
     name: "Christmas", date: md(12, 25), lead: 30,
-    countdown: ["Santa is making his list...", "Ho ho ho, Charlie!", "The elves are watching — fingers out of your nose!", "Have you been good this year?"],
-    eve: ["Santa comes tonight!", "Leave out cookies for Santa!", "Go to sleep so Santa can come!"],
-    day: ["Merry Christmas, Charlie!", "Santa came!", "Ho ho ho! Merry Christmas!"],
+    countdown: ["The Christmas lights are twinkling!", "Who will you make a present for?", "Hot cocoa weather!", "Fingers out of your nose — it's almost Christmas!"],
+    eve: ["Christmas is tomorrow!", "Can you wait one more sleep?", "Get cozy — Christmas is almost here!"],
+    day: ["Merry Christmas, Charlie!", "Time to open presents!", "Merry Christmas! We love you!"],
   },
 ];
 
