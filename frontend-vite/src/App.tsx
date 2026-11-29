@@ -5,7 +5,7 @@ import ScreenSaver from "./components/ScreenSaver";
 import CurrentWeather from "./components/CurrentWeather";
 import TodayIs from "./components/TodayIs";
 import { useMessages } from "./hooks/useMessages";
-import CharlieProgress from "./components/CharlieProgress";
+import { CharlieStats, CharlieTrain } from "./components/CharlieProgress";
 
 export const ThemeContext = createContext({
   primaryColor: "bg-green-600",
@@ -19,16 +19,15 @@ function App() {
       <ScreenSaver>
         <div className="bg-black h-screen w-screen flex justify-start items-start relative overflow-hidden">
           <div className="w-full flex flex-col h-screen">
-            <div className="h-5/6 w-full flex flex-col justify-start items-center mt-24 gap-10 min-h-0">
+            <div className="h-5/6 w-full flex justify-center items-start mt-24">
               {messages.map((msg) => (
                 <h2 className="text-7xl text-white font-textbook">
                   {msg.message}
                 </h2>
               ))}
-              <CharlieProgress />
             </div>
 
-            <div className="h-1/6 w-full flex justify-center items-end mb-24">
+            <div className="h-1/6 w-full flex justify-center items-end mb-32">
               <h1 className="text-7xl text-white font-dailycroquete">
                 <GreetingMessage />
               </h1>
@@ -42,8 +41,10 @@ function App() {
               </div>
               <div className="flex flex-col justify-start"></div>
               <CurrentWeather />
+              <CharlieStats />
             </div>
           </div>
+          <CharlieTrain />
         </div>
       </ScreenSaver>
     </ThemeContext.Provider>
