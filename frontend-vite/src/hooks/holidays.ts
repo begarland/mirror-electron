@@ -3,13 +3,26 @@
 
 export type FestiveMessage = { message: string; special?: boolean };
 
+type Lines = string[] | ((year: number) => string[]);
 type Holiday = {
-  name: string; // used in "N sleeps until {name}!"
+  name: string | ((year: number) => string); // used in "N sleeps until {name}!"
   date: (year: number) => Date;
   lead: number; // days before the holiday to start counting down
-  countdown: string[]; // extra lines while counting down
-  day: string[]; // lines on the day itself
-  eve?: string[]; // lines on the day before
+  countdown: Lines; // extra lines while counting down
+  day: Lines; // lines on the day itself
+  eve?: Lines; // lines on the day before
+};
+
+const at = (l: Lines, y: number) => (typeof l === "function" ? l(y) : l);
+
+// Birthday comes from frontend-vite/.env.local (kept out of git), e.g.
+//   VITE_CHARLIE_BIRTHDAY=2020-01-31
+// With none set, there's no birthday countdown.
+const BIRTHDAY = /^(\d{4})-(\d{2})-(\d{2})$/.exec((import.meta.env.VITE_CHARLIE_BIRTHDAY as string | undefined) || "");
+const BIRTH_YEAR = BIRTHDAY ? Number(BIRTHDAY[1]) : 0;
+const ordinal = (n: number) => {
+  const s = ["th", "st", "nd", "rd"], v = n % 100;
+  return n + (s[(v - 20) % 10] || s[v] || s[0]);
 };
 
 const md = (month: number, day: number) => (y: number) => new Date(y, month - 1, day);
@@ -72,11 +85,19 @@ const HOLIDAYS: Holiday[] = [
   },
   {
     name: "Christmas", date: md(12, 25), lead: 30,
-    countdown: ["The Christmas lights are twinkling!", "Who will you make a present for?", "Hot cocoa weather!", "Fingers out of your nose — it's almost Christmas!"],
+    countdown: ["The Christmas lights are twinkling!", "Who will you make a present for?", "Hot cocoa weather!", "Christmas is coming!"],
     eve: ["Christmas is tomorrow!", "Can you wait one more sleep?", "Get cozy — Christmas is almost here!"],
     day: ["Merry Christmas, Charlie!", "Time to open presents!", "Merry Christmas! We love you!"],
   },
 ];
+
+if (BIRTHDAY) HOLIDAYS.unshift(
+  {
+    name: (y) => `your ${ordinal(y - BIRTH_YEAR)} birthday`, date: md(Number(BIRTHDAY![2]), Number(BIRTHDAY![3])), lead: 30,
+    countdown: (y) => [`You're almost ${y - BIRTH_YEAR}!`, "What kind of cake do you want?", "Birthday boy coming soon!"],
+    eve: (y) => [`Tomorrow you'll be ${y - BIRTH_YEAR}!`, "Birthday tomorrow!"],
+    day: (y) => [`Happy ${ordinal(y - BIRTH_YEAR)} Birthday, Charlie!`, `You're ${y - BIRTH_YEAR} today!`, "It's your birthday!"],
+  });
 
 const DAY = 86_400_000;
 const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
@@ -86,19 +107,20 @@ const plural = (n: number) => (n === 1 ? "1 more sleep" : `${n} sleeps`);
 /** All the lines to rotate through today (always at least one). */
 export function festiveMessages(now: Date = new Date(), fallback = "Hello Beautiful Boy!"): FestiveMessage[] {
   const today = startOfDay(now);
-  let best: { h: Holiday; days: number } | null = null;
+  let best: { h: Holiday; days: number; year: number } | null = null;
   for (const h of HOLIDAYS) {
     // check this year's and next year's date (New Year's uses y+1 internally)
     for (const y of [today.getFullYear() - 1, today.getFullYear(), today.getFullYear() + 1]) {
       const days = Math.round((startOfDay(h.date(y)).getTime() - today.getTime()) / DAY);
-      if (days >= 0 && days <= h.lead && (!best || days < best.days)) best = { h, days };
+      if (days >= 0 && days <= h.lead && (!best || days < best.days)) best = { h, days, year: h.date(y).getFullYear() };
     }
   }
   if (!best) return [{ message: fallback }];
-  const { h, days } = best;
-  if (days === 0) return h.day.map((message) => ({ message, special: true }));
-  const lines: FestiveMessage[] = [{ message: `${plural(days)} until ${h.name}!` }];
-  for (const message of days === 1 && h.eve ? h.eve : h.countdown) lines.push({ message });
+  const { h, days, year } = best;
+  if (days === 0) return at(h.day, year).map((message) => ({ message, special: true }));
+  const name = typeof h.name === "function" ? h.name(year) : h.name;
+  const lines: FestiveMessage[] = [{ message: `${plural(days)} until ${name}!` }];
+  for (const message of at(days === 1 && h.eve ? h.eve : h.countdown, year)) lines.push({ message });
   lines.push({ message: fallback });
   return lines;
 }
