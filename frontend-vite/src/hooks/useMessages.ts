@@ -1,36 +1,24 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { festiveMessages, FestiveMessage } from "./holidays";
 
+const ROTATE_MS = 15_000;
+
+// One message at a time, rotating through today's festive lines
+// (or just "Hello Beautiful Boy!" when no holiday is close).
 export const useMessages = () => {
-  const [messages, setMessages] = useState<
-    { message: string; createdAt: number; ttl?: number }[]
-  >([{ message: "Hello Beautiful Boy!", createdAt: Date.now(), ttl: 14400000000000 }]);
+  const [tick, setTick] = useState(0);
+  const [lines, setLines] = useState<FestiveMessage[]>(() => festiveMessages());
 
-  const addMessage = (newMessage: {
-    message: string;
-    createdAt: number;
-    ttl?: number;
-  }): void => {
-    setMessages([...messages, newMessage]);
-  };
+  useEffect(() => {
+    const id = setInterval(() => {
+      setLines(festiveMessages()); // picks up the new day at midnight
+      setTick((t) => t + 1);
+    }, ROTATE_MS);
+    return () => clearInterval(id);
+  }, []);
 
-  // useEffect(() => {
-  //   setInterval(() => {
-  //     removeExpired();
-  //   }, 10000);
-
-  //   function removeExpired() {
-  //     const now = Date.now();
-
-  //     setMessages(
-  //       messages.filter((msg) =>
-  //         msg.ttl ? now - msg.createdAt < msg.ttl : true
-  //       )
-  //     );
-  //   }
-  // }, [messages]);
-
+  const current = lines[tick % lines.length];
   return {
-    messages,
-    addMessage,
+    messages: [{ message: current.message, special: !!current.special, createdAt: Date.now() }],
   };
 };

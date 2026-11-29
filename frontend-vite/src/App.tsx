@@ -21,7 +21,10 @@ function App() {
           <div className="w-full flex flex-col h-screen">
             <div className="h-5/6 w-full flex justify-center items-start mt-24">
               {messages.map((msg) => (
-                <h2 className="text-7xl text-white font-textbook">
+                <h2
+                  key={msg.message}
+                  className={`text-7xl font-textbook text-center px-12 ${msg.special ? "rainbow-text-animated" : "text-white"}`}
+                >
                   {msg.message}
                 </h2>
               ))}
