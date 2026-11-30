@@ -1,5 +1,4 @@
-import { useState } from "react";
-// import { useDate } from "../hooks/useDate";
+import { useDate } from "../hooks/useDate";
 
 const WEEK = [
   "Sunday",
@@ -27,20 +26,7 @@ const MONTH = [
 ];
 
 const TodayIs = () => {
-  // const { date, month, year, day } = useDate();
-
-  const [today, ] = useState<Date>(new Date());
-
-  // useEffect(() => {
-    // setInterval(() => {
-    // setToday(new Date());
-    // }, 300000);
-  // }, []);
-
-  const day = today.getDay();
-  const date = today.getDate();
-  const month = today.getMonth();
-  const year = today.getFullYear();
+  const { date, month, year, day } = useDate();
 
   return (
     <div className="text-white p-4 flex flex-col gap-1">

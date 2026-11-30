@@ -1,23 +1,18 @@
 import { useEffect, useState } from "react";
 
+// Today's date, re-checked every minute so it rolls over at midnight.
 export const useDate = () => {
   const [today, setToday] = useState<Date>(new Date());
 
   useEffect(() => {
-    setInterval(() => {
-      setToday(new Date());
-    }, 300000);
-  });
-
-  const day = today.getDay();
-  const date = today.getDate();
-  const month = today.getMonth();
-  const year = today.getFullYear();
+    const id = setInterval(() => setToday(new Date()), 60_000);
+    return () => clearInterval(id);
+  }, []);
 
   return {
-    day,
-    date,
-    month,
-    year,
+    day: today.getDay(),
+    date: today.getDate(),
+    month: today.getMonth(),
+    year: today.getFullYear(),
   };
 };
