@@ -24,7 +24,7 @@ export const CharlieTrain = () =>
 
 export const CharlieStats = () =>
   base ? (
-    <div className="w-full h-56 mt-6">
+    <div className="w-full flex-1 min-h-[7rem] max-h-56 mt-2">
       <Frame view="stats" title="Charlie's progress today" />
     </div>
   ) : null;

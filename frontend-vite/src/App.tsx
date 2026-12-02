@@ -36,8 +36,9 @@ function App() {
               </h1>
             </div>
           </div>
-          <div className="w-1/3 flex justify-end">
-            <div className="flex flex-col">
+          {/* stops above Charlie's train strip (h-28) so nothing slides under it */}
+          <div className="w-1/3 flex justify-end h-[calc(100vh-7.5rem)]">
+            <div className="flex flex-col h-full min-h-0">
               <TodayIs />
               <div className="flex flex-col justify-center border-y-4 p-4 border-t-[#d72638] border-b-[#f46036] ">
                 <DigitalClock />
